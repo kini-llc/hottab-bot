@@ -11,11 +11,15 @@ export const sortAgentSorts = (list: ThoughtItem[]) => {
 
 export const addFileInfos = (list: ThoughtItem[], messageFiles: VisionFile[]) => {
   if (!list || !messageFiles) { return list }
+
+  // Create a Map for O(1) lookup instead of O(n) find operations
+  const fileMap = new Map(messageFiles.map(file => [file.id, file]))
+
   return list.map((item) => {
     if (item.files && item.files?.length > 0) {
       return {
         ...item,
-        message_files: item.files.map(fileId => messageFiles.find(file => file.id === fileId)) as VisionFile[],
+        message_files: item.files.map(fileId => fileMap.get(fileId)).filter(Boolean) as VisionFile[],
       }
     }
     return item
